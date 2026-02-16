@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✨ ASTEROID DODGE ✨ responsive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(45deg, #0a0f1e, #141b2b);
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, monospace;
+            padding: 12px;
+        }
+
+        .game-container {
+            background: #1e2a3a;
+            padding: clamp(12px, 3vw, 20px);
+            border-radius: clamp(24px, 6vw, 48px);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.8), inset 0 0 8px rgba(255, 255, 255, 0.1);
+            border: 2px solid #3f556b;
+            width: fit-content;
+            max-width: 100%;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: clamp(10px, 3vw, 30px);
+            padding: clamp(6px, 2vw, 10px) clamp(10px, 3vw, 20px) clamp(12px, 3vw, 20px) clamp(10px, 3vw, 20px);
+            color: #bdd4fe;
+            text-shadow: 0 2px 0 #0e1a26;
+            font-weight: 800;
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            letter-spacing: 1px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .score-box {
+            background: #0f1a24;
+            padding: clamp(8px, 2.5vw, 12px) clamp(16px, 5vw, 28px);
+            border-radius: 60px;
+            border: 2px solid #4f6e8c;
+            box-shadow: inset 0 3px 6px #00000055, 0 6px 0 #0b1219;
+            color: #f5e9d8;
+            font-size: clamp(1.5rem, 6vw, 2rem);
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .restart-btn {
+            background: #2f4b6e;
+            border: none;
+            color: white;
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            font-weight: bold;
+            padding: clamp(8px, 2.5vw, 12px) clamp(20px, 6vw, 32px);
+            border-radius: 60px;
+            cursor: pointer;
+            border-bottom: 6px solid #142433;
+            border-right: 2px solid #3e6182;
+            transition: all 0.07s ease;
+            box-shadow: 0 8px 0 #0d1a24;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .restart-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #0d1a24;
+            border-bottom-width: 2px;
+        }
+
+        .canvas-wrapper {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: 800px;
+            aspect-ratio: 800 / 500;
+            background: radial-gradient(circle at 30% 30%, #20394c, #0b1823);
+            border-radius: clamp(16px, 4vw, 32px);
+            border: 4px solid #3d5c77;
+            box-shadow: inset 0 0 40px #00000099, 0 20px 30px black;
+            cursor: none;
+            margin-bottom: 6px;
+            touch-action: none;  /* prevent touch scrolling */
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: clamp(16px, 5vw, 40px);
+            padding: clamp(10px, 3vw, 16px) 10px 6px 10px;
+            color: #a3c6ff;
+            font-weight: 600;
+            font-size: clamp(0.8rem, 3.5vw, 1.1rem);
+            text-transform: uppercase;
+            flex-wrap: wrap;
+        }
+
+        .legend span {
+            background: #15232e;
+            padding: clamp(4px, 2vw, 6px) clamp(12px, 4vw, 22px);
+            border-radius: 40px;
+            border: 1px solid #3d6381;
+            box-shadow: inset 0 2px 5px black;
+            white-space: nowrap;
+        }
+
+        .footer {
+            text-align: center;
+            color: #7f9fbb;
+            font-size: clamp(0.8rem, 3vw, 1rem);
+            padding-top: 12px;
+            font-style: italic;
+        }
+
+        /* mobile touch adjustments */
+        @media (max-width: 600px) {
+            body {
+                padding: 6px;
+                align-items: flex-start;
+            }
+            .game-container {
+                padding: 12px;
+            }
+            .legend span {
+                white-space: normal;
+                text-align: center;
+            }
+            canvas {
+                cursor: default;
+                touch-action: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="header">
+        <div class="score-box" id="scoreDisplay">000</div>
+        <button class="restart-btn" id="restartButton">🔄 NEW FLIGHT</button>
+    </div>
+    <div class="canvas-wrapper">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+    </div>
+    <div class="legend">
+        <span>⬅️  ➡️  MOVE</span>
+        <span>📱 TOUCH LEFT/RIGHT</span>
+    </div>
+    <div class="footer">🚀 SURVIVE AS LONG AS YOU CAN</div>
+</div>
+
+<script>
+    (function responsiveGame() {
+        // ---------- CONFIG ----------
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreSpan = document.getElementById('scoreDisplay');
+
+        // ---------- FIXED DIMENSIONS (logical, not visual) ----------
+        const CW = 800, CH = 500;
+        canvas.width = CW; 
+        canvas.height = CH;   // crisp logical pixels, scales via CSS
+
+        // ---------- GAME STATE ----------
+        let gameActive = true;
+        let score = 0;
+
+        // ----- PLAYER (rocket) -----
+        const player = {
+            width: 32,
+            height: 42,
+            x: CW / 2 - 16,
+            y: CH - 80,
+            speed: 7
+        };
+
+        // ----- OBSTACLES -----
+        let obstacles = [];
+        const OBSTACLE_WIDTH = 28;
+        const OBSTACLE_HEIGHT = 30;
+        const BASE_SPEED = 3.2;
+        const MAX_OBSTACLES = 8;
+        const SPAWN_RATE = 26;
+        let frameCounter = 0;
+
+        // ----- INPUT (keyboard + touch) -----
+        const keys = {
+            ArrowLeft: false,
+            ArrowRight: false
+        };
+
+        // touch control state
+        let touchActive = false;
+        let touchX = 0; // not directly used, but we'll map to left/right
+
+        // ---------- HELPER: update score UI ----------
+        function refreshScoreUI() {
+            let str = String(Math.floor(score));
+            while (str.length < 3) str = '0' + str;
+            scoreSpan.textContent = str;
+        }
+
+        // ---------- RESET ----------
+        function resetGame() {
+            gameActive = true;
+            score = 0;
+            obstacles = [];
+            frameCounter = 0;
+            player.x = CW / 2 - player.width / 2;
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > CW) player.x = CW - player.width;
+            refreshScoreUI();
+        }
+
+        // ---------- SPAWN OBSTACLE ----------
+        function spawnObstacle() {
+            if (!gameActive) return;
+            if (obstacles.length >= MAX_OBSTACLES) return;
+
+            const x = Math.random() * (CW - OBSTACLE_WIDTH);
+            obstacles.push({
+                x: x,
+                y: -OBSTACLE_HEIGHT,
+                width: OBSTACLE_WIDTH,
+                height: OBSTACLE_HEIGHT,
+                speed: BASE_SPEED + Math.random() * 1.8
+            });
+        }
+
+        // ---------- UPDATE GAME ----------
+        function updateGame() {
+            if (!gameActive) return;
+
+            // ----- keyboard movement -----
+            if (keys.ArrowLeft) {
+                player.x -= player.speed;
+            }
+            if (keys.ArrowRight) {
+                player.x += player.speed;
+            }
+
+            // ----- touch movement (based on touch position, simulated left/right) -----
+            if (touchActive) {
+                // we get the canvas-relative touch X from event handlers
+                // move towards touchX smoothly, but keep it simple: immediate positioning
+                // but we want human-friendly: if touch left half -> move left, right half -> move right
+                // we already store targetX from touch event
+                if (typeof touchTargetX === 'number') {
+                    const centerPlayer = player.x + player.width/2;
+                    const threshold = 20; // deadzone
+                    if (touchTargetX < centerPlayer - threshold) {
+                        player.x -= player.speed;
+                    } else if (touchTargetX > centerPlayer + threshold) {
+                        player.x += player.speed;
+                    }
+                }
+            }
+
+            // boundaries
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > CW) player.x = CW - player.width;
+
+            // obstacles & collisions
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.y += obs.speed;
+
+                if (obs.x < player.x + player.width &&
+                    obs.x + obs.width > player.x &&
+                    obs.y < player.y + player.height &&
+                    obs.y + obs.height > player.y) {
+                    gameActive = false;
+                    return;
+                }
+
+                if (obs.y > CH) {
+                    obstacles.splice(i, 1);
+                    if (gameActive) {
+                        score += 1;
+                        refreshScoreUI();
+                    }
+                }
+            }
+
+            if (gameActive) {
+                frameCounter++;
+                if (frameCounter % SPAWN_RATE === 0) {
+                    spawnObstacle();
+                }
+            }
+        }
+
+        // ---------- DRAWING ----------
+        function draw() {
+            ctx.clearRect(0, 0, CW, CH);
+
+            // star field
+            for (let i = 0; i < 80; i++) {
+                if (i % 2 === 0) continue;
+                ctx.fillStyle = `rgba(255,240,200,${0.5+Math.sin(Date.now()*0.002+i)*0.3})`;
+                ctx.beginPath();
+                ctx.arc((i*23)%CW, (i*13)%CH, 1+ (i%3), 0, Math.PI*2);
+                ctx.fill();
+            }
+
+            // obstacles
+            for (let obs of obstacles) {
+                ctx.fillStyle = '#8b6e4b';
+                ctx.shadowColor = '#ffb56b';
+                ctx.shadowBlur = 16;
+                ctx.beginPath();
+                ctx.roundRect(obs.x, obs.y, obs.width, obs.height, 8);
+                ctx.fill();
+
+                ctx.fillStyle = '#5d4a32';
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                ctx.arc(obs.x+6, obs.y+8, 5, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(obs.x+20, obs.y+20, 6, 0, Math.PI*2);
+                ctx.fill();
+
+                ctx.shadowBlur = 8;
+                ctx.fillStyle = '#fcd34d';
+                ctx.beginPath();
+                ctx.arc(obs.x+8, obs.y+9, 2, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(obs.x+22, obs.y+21, 2, 0, Math.PI*2);
+                ctx.fill();
+            }
+
+            // player
+            ctx.shadowBlur = 22;
+            ctx.shadowColor = '#7aaae0';
+
+            ctx.fillStyle = '#d5e8ff';
+            ctx.beginPath();
+            ctx.roundRect(player.x, player.y, player.width, player.height, 10);
+            ctx.fill();
+
+            ctx.fillStyle = '#91d4ff';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.ellipse(player.x+player.width/2, player.y+12, 7, 8, 0, 0, Math.PI*2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f5f9ff';
+            ctx.beginPath();
+            ctx.triangle(
+                player.x-2, player.y+4,
+                player.x+player.width/2, player.y-8,
+                player.x+player.width+2, player.y+4
+            );
+            ctx.fill();
+
+            let flameSize = 6 + Math.sin(Date.now() * 0.02) * 2;
+            ctx.fillStyle = '#ffb347';
+            ctx.shadowColor = '#ff7700';
+            ctx.beginPath();
+            ctx.triangle(
+                player.x+6, player.y+player.height-2,
+                player.x+player.width/2, player.y+player.height+flameSize,
+                player.x+player.width-6, player.y+player.height-2
+            );
+            ctx.fill();
+
+            if (!gameActive) {
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#000000aa';
+                ctx.fillRect(0, 0, CW, CH);
+                ctx.font = 'bold 44px "Segoe UI", "Arial", monospace';
+                ctx.fillStyle = '#ffcaca';
+                ctx.shadowColor = '#c0392b';
+                ctx.shadowBlur = 20;
+                ctx.fillText('☠️ CRASH ☠️', 160, 250);
+                ctx.font = '28px monospace';
+                ctx.fillStyle = '#ffe8b6';
+                ctx.fillText('press NEW FLIGHT', 240, 340);
+            }
+
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = 'transparent';
+        }
+
+        // helpers
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+            if (w < 2 * r) r = w / 2;
+            if (h < 2 * r) r = h / 2;
+            this.moveTo(x + r, y);
+            this.lineTo(x + w - r, y);
+            this.quadraticCurveTo(x + w, y, x + w, y + r);
+            this.lineTo(x + w, y + h - r);
+            this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            this.lineTo(x + r, y + h);
+            this.quadraticCurveTo(x, y + h, x, y + h - r);
+            this.lineTo(x, y + r);
+            this.quadraticCurveTo(x, y, x + r, y);
+            this.closePath();
+            return this;
+        };
+        CanvasRenderingContext2D.prototype.triangle = function (x1,y1,x2,y2,x3,y3) {
+            this.moveTo(x1,y1);
+            this.lineTo(x2,y2);
+            this.lineTo(x3,y3);
+            this.closePath();
+            return this;
+        };
+
+        // ---------- KEYBOARD ----------
+        function handleKeyDown(e) {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                keys[e.key] = true;
+            }
+        }
+        function handleKeyUp(e) {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                keys[e.key] = false;
+            }
+        }
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+
+        // ---------- TOUCH HANDLERS (fully responsive) ----------
+        let touchTargetX = null;
+
+        function getCanvasTouchX(touchEvent) {
+            const rect = canvas.getBoundingClientRect();
+            const touch = touchEvent.touches[0];
+            if (!touch) return null;
+            // scale factor from CSS display to canvas coordinates
+            const scaleX = CW / rect.width;
+            const canvasRelativeX = (touch.clientX - rect.left) * scaleX;
+            return Math.min(CW, Math.max(0, canvasRelativeX));
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault(); // prevent scrolling
+            touchActive = true;
+            const x = getCanvasTouchX(e);
+            if (x !== null) touchTargetX = x;
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!touchActive) touchActive = true;
+            const x = getCanvasTouchX(e);
+            if (x !== null) touchTargetX = x;
+        }
+
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            touchActive = false;
+            touchTargetX = null;
+        }
+
+        canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+        canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+        canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+        canvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+        // also mouse can be used? but we keep touch & keyboard, but add mouse down optional (left/right click)
+        // but to avoid complexity, we stick with keyboard + touch. 
+        // optional: mouse movement (for desktop touch-like)
+        canvas.addEventListener('mousemove', (e) => {
+            if (e.buttons === 1) { // left button pressed
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = CW / rect.width;
+                const mouseX = (e.clientX - rect.left) * scaleX;
+                if (mouseX >= 0 && mouseX <= CW) {
+                    touchActive = true;
+                    touchTargetX = mouseX;
+                }
+            }
+        });
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button === 0) { // left click
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = CW / rect.width;
+                const mouseX = (e.clientX - rect.left) * scaleX;
+                touchActive = true;
+                touchTargetX = mouseX;
+            }
+        });
+        canvas.addEventListener('mouseup', () => {
+            touchActive = false;
+            touchTargetX = null;
+        });
+        canvas.addEventListener('mouseleave', () => {
+            touchActive = false;
+            touchTargetX = null;
+        });
+
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // ---------- RESTART ----------
+        document.getElementById('restartButton').addEventListener('click', () => {
+            resetGame();
+        });
+
+        // ---------- LOOP ----------
+        function gameLoop() {
+            updateGame();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        resetGame();
+        gameLoop();
+
+        window.addEventListener('blur', () => {
+            keys.ArrowLeft = false;
+            keys.ArrowRight = false;
+            touchActive = false;
+            touchTargetX = null;
+        });
+
+        // ensure canvas keeps aspect ratio
+    })();
+</script>
+</body>
+</html>
